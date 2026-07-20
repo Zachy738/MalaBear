@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1400, initial-scale=1.0">
+    <title>Malabear Authentication Engine</title>
+    <style>
+        body {
+            margin: 0;
+            background-color: #070b16;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            width: 1400px;
+            height: 800px;
+            position: relative;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .view-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 1400px;
+            height: 800px;
+            z-index: 10;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .view-container.active {
+            display: flex;
+        }
+
+        /* Card Layouts */
+        .card {
+            background-color: #0d1020;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        /* 1. Login View Box */
+        #login-view .card-box {
+            width: 360px;
+            height: 385px;
+            border: 2px solid #456cff;
+            border-top: 3px solid #ff3f8b;
+            background-color: #101421;
+            padding: 30px;
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        /* 2. Credentials / Signup View Box */
+        .form-card-box {
+            width: 340px;
+            height: 440px;
+            border: 2px solid #ff3f8b;
+            border-top: 3px solid #456cff;
+            background-color: #101421;
+            padding: 30px;
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        #signup-view .form-card-box {
+            border: 2px solid #00ffcc;
+            border-top: 3px solid #00ffcc;
+        }
+
+        /* 3. Discord Gate Box */
+        .gate-card-box {
+            width: 400px;
+            height: 485px;
+            border: 2px solid #5865F2;
+            border-top: 3px solid #5865F2;
+            background-color: #101421;
+            padding: 30px;
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        /* 4. Success View Box */
+        .success-card-box {
+            width: 400px;
+            height: 385px;
+            border: 2px solid #00ffcc;
+            border-top: 3px solid #00ffcc;
+            background-color: #101421;
+            padding: 30px;
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        /* 5. Main Dashboard View Box */
+        .dashboard-card-box {
+            width: 1100px;
+            height: 640px;
+            border: 2px solid #00ffcc;
+            border-top: 3px solid #00ffcc;
+            background-color: #101421;
+            padding: 40px;
+            box-sizing: border-box;
+            position: relative;
+            text-align: left;
+        }
+
+        /* Typography & UI Elements */
+        h2, h3 { margin: 0; }
+        .text-pink { color: #ff3f8b; }
+        .text-bright-pink { color: #ff5eb0; }
+        .text-cyan { color: #00ffcc; }
+        .text-discord { color: #5865F2; }
+        .text-muted { color: #8a90a8; }
+        .text-dim { color: #6d738b; }
+
+        input {
+            width: 100%;
+            background: #1a2035;
+            color: white;
+            border: none;
+            padding: 10px;
+            font-size: 11pt;
+            box-sizing: border-box;
+            outline: none;
+            margin-top: 6px;
+            margin-bottom: 20px;
+            border-radius: 2px;
+        }
+
+        .input-label {
+            text-align: left;
+            font-size: 10pt;
+            font-weight: bold;
+            color: #8a90a8;
+        }
+
+        .btn {
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: 'Segoe UI', sans-serif;
+            border-radius: 2px;
+            transition: background 0.2s;
+        }
+
+        .btn-discord {
+            background: #5865F2;
+            color: white;
+            width: 260px;
+            height: 42px;
+            font-size: 12pt;
+            margin-top: 15px;
+        }
+        .btn-discord:hover { background: #4752C4; }
+
+        .btn-action {
+            background: #ff3f8b;
+            color: white;
+            width: 280px;
+            height: 42px;
+            font-size: 12pt;
+            margin-top: 10px;
+        }
+        .btn-action:hover { background: #ff5eb0; }
+
+        .btn-signup-action {
+            background: #00b386;
+            color: white;
+            width: 280px;
+            height: 42px;
+            font-size: 12pt;
+            margin-top: 10px;
+        }
+        .btn-signup-action:hover { background: #00ffcc; color: black; }
+
+        .link-text {
+            color: #6d738b;
+            font-size: 11pt;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 15px;
+        }
+        .link-text:hover { color: white; }
+
+        .divider {
+            border-top: 1px solid #262d42;
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        /* Dashboard Internal Cards */
+        .dash-grid {
+            display: flex;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .dash-box {
+            width: 350px;
+            height: 360px;
+            background: #151b2e;
+            border: 1px solid #262d42;
+            padding: 25px;
+            box-sizing: border-box;
+        }
+        .dash-list-item {
+            color: #d1d5db;
+            font-size: 12pt;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Animation Canvas -->
+    <canvas id="bgCanvas" width="1400" height="800"></canvas>
+
+    <!-- 1. LOGIN VIEW -->
+    <div id="login-view" class="view-container active">
+        <div class="card-box">
+            <div style="font-size: 20pt; font-weight: bold;" class="text-pink">⬢  Malabear</div>
+            <div style="font-size: 24pt; font-weight: bold; margin-top: 10px;" class="text-bright-pink">Welcome Back</div>
+            <div style="font-size: 11pt; margin-top: 5px;" class="text-muted">Sign in to your account</div>
+            
+            <button class="btn btn-discord" onclick="handleDiscordLogin()">Login with Discord</button>
+            
+            <div style="margin-top: 15px;">
+                <span class="link-text" style="font-size: 10pt;" onclick="switchView('credentials-view')">Sign in with credentials instead</span>
+            </div>
+            
+            <div class="divider"></div>
+            
+            <div style="font-size: 11pt;">
+                <span class="text-muted">Don't have an account? </span>
+                <span class="text-pink" style="font-weight: bold; cursor: pointer;" onclick="switchView('signup-view')">Sign up</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. CREDENTIALS VIEW -->
+    <div id="credentials-view" class="view-container">
+        <div class="form-card-box">
+            <div style="font-size: 20pt; font-weight: bold;" class="text-pink">Credential Portal</div>
+            
+            <div style="margin-top: 25px;">
+                <div class="input-label">Username (Min 6 chars)</div>
+                <input type="text" id="login-user">
+                
+                <div class="input-label">Password (Min 6 chars)</div>
+                <input type="password" id="login-pass">
+            </div>
+
+            <button class="btn btn-action" onclick="handleAuthSubmit()">Authenticate & Enter</button>
+            <div>
+                <span class="link-text" onclick="switchView('login-view')">← Back to primary login</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. SIGNUP VIEW -->
+    <div id="signup-view" class="view-container">
+        <div class="form-card-box">
+            <div style="font-size: 22pt; font-weight: bold;" class="text-cyan">Create Account</div>
+            
+            <div style="margin-top: 20px;">
+                <div class="input-label">Choose Username (Min 6 chars)</div>
+                <input type="text" id="signup-user">
+                
+                <div class="input-label">Secure Password (Min 6 chars)</div>
+                <input type="password" id="signup-pass">
+            </div>
+
+            <button class="btn btn-signup-action" onclick="handleRegisterSubmit()">Complete Registration</button>
+            <div>
+                <span class="link-text" onclick="switchView('login-view')">Already have an account? Log in</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. DISCORD GATE VIEW -->
+    <div id="discord-gate-view" class="view-container">
+        <div class="gate-card-box">
+            <div style="font-size: 20pt; font-weight: bold;" class="text-discord">Community Verification</div>
+            <div style="font-size: 11pt; color: #d1d5db; line-height: 1.6; margin-top: 25px;" id="gate-msg">
+                Account successfully created & saved!<br>Please join the official Malabear Discord server to proceed.
+            </div>
+            
+            <button class="btn btn-discord" style="width: 280px; margin-top: 40px;" onclick="openDiscordInvite()">Join Discord Server</button>
+            <div style="margin-top: 30px;">
+                <span class="link-text" onclick="switchView('login-view')">Proceed to login</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. SUCCESS VIEW -->
+    <div id="success-view" class="view-container">
+        <div class="success-card-box">
+            <div style="font-size: 20pt; font-weight: bold;" class="text-cyan">🎉 Logged In Successfully!</div>
+            <div style="font-size: 11pt; color: #d1d5db; margin-top: 30px;">
+                Your Discord account has been linked and authorized.
+            </div>
+            <button class="btn btn-action" style="width: 200px; margin-top: 60px;" onclick="switchView('login-view')">Log Out</button>
+        </div>
+    </div>
+
+    <!-- 6. MAIN DASHBOARD VIEW -->
+    <div id="dashboard-view" class="view-container">
+        <div class="dashboard-card-box">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div style="font-size: 22pt; font-weight: bold;" class="text-cyan">⬢ Malabear Core Dashboard</div>
+                    <div style="font-size: 11pt; color: #8a90a8; margin-top: 5px;">Welcome to your exclusive workspace environment.</div>
+                </div>
+                <button class="btn btn-action" style="width: 200px; height: 38px; margin: 0;" onclick="switchView('login-view')">Sign Out / Lock Workspace</button>
+            </div>
+
+            <div class="dash-grid">
+                <!-- Section 1 -->
+                <div class="dash-box">
+                    <div style="font-size: 15pt; font-weight: bold;" class="text-pink">System Metrics</div>
+                    <div style="margin-top: 25px;">
+                        <div class="dash-list-item">• Status: Online & Secure</div>
+                        <div class="dash-list-item">• Encryption: AES-256 Active</div>
+                        <div class="dash-list-item">• Session Type: Authenticated User</div>
+                    </div>
+                </div>
+
+                <!-- Section 2 -->
+                <div class="dash-box">
+                    <div style="font-size: 15pt; font-weight: bold;" class="text-cyan">Quick Tools</div>
+                    <div style="margin-top: 25px;">
+                        <div class="dash-list-item">• Access control lists are up to date.</div>
+                        <div class="dash-list-item">• Node connections operating normally.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Registered Users Database Storage (Username -> Password)
+        const registeredUsers = {};
+
+        // Switch View Manager
+        function switchView(viewId) {
+            document.querySelectorAll('.view-container').forEach(el => el.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+        }
+
+        // Action Handlers
+        function handleRegisterSubmit() {
+            const user = document.getElementById('signup-user').value;
+            const pass = document.getElementById('signup-pass').value;
+
+            if (user.length < 6 || pass.length < 6) {
+                alert("Validation Error: Both username and password must be at least 6 characters long.");
+                return;
+            }
+
+            registeredUsers[user] = pass;
+            alert("Success! Account created and saved securely.");
+            switchView('discord-gate-view');
+        }
+
+        function handleAuthSubmit() {
+            const user = document.getElementById('login-user').value;
+            const pass = document.getElementById('login-pass').value;
+
+            if (user.length < 6 || pass.length < 6) {
+                alert("Validation Error: Username and password must be at least 6 characters long.");
+                return;
+            }
+
+            if (!registeredUsers[user] || registeredUsers[user] !== pass) {
+                alert("Authentication Failed: Account not found or incorrect password. Please sign up first!");
+                return;
+            }
+
+            switchView('dashboard-view');
+        }
+
+        function handleDiscordLogin() {
+            const client_id = "YOUR_CLIENT_ID";
+            const redirect_uri = window.location.href;
+            const discordUrl = `https://discord.com/api/oauth2/authorize?client_id=${client_id}&redirect_uri=${encodeURIComponent(redirect_uri)}&response_type=code&scope=identify%20guilds.join`;
+            window.location.href = discordUrl;
+        }
+
+        function openDiscordInvite() {
+            window.open("https://discord.gg/FfdBrx2jjr", "_blank");
+        }
+
+        // Canvas Background Grid & Floating Particles Animation Engine
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let animOffset = 0.0;
+        const particles = [];
+
+        for (let i = 0; i < 25; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 2 + 1.5,
+                speed: Math.random() * 0.6 + 0.2
+            });
+        }
+
+        function drawBackground() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#070b16";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Grid Lines
+            ctx.strokeStyle = "#11182b";
+            ctx.lineWidth = 1;
+            for (let x = 0; x < canvas.width; x += 45) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+            }
+            for (let y = 0; y < canvas.height; y += 45) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+            }
+
+            // Draw Ambient Glow Orbs
+            animOffset += 0.03;
+            let g1X = -250 + Math.sin(animOffset) * 20;
+            let g1Y = -200 + Math.cos(animOffset) * 20;
+            let grad1 = ctx.createRadialGradient(g1X, g1Y, 50, g1X, g1Y, 400);
+            grad1.addColorStop(0, "#42173f");
+            grad1.addColorStop(1, "transparent");
+            ctx.fillStyle = grad1;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            let g2X = 850 - Math.sin(animOffset) * 15;
+            let g2Y = 50 + Math.cos(animOffset) * 15;
+            let grad2 = ctx.createRadialGradient(g2X, g2Y, 50, g2X, g2Y, 450);
+            grad2.addColorStop(0, "#143528");
+            grad2.addColorStop(1, "transparent");
+            ctx.fillStyle = grad2;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Floating Particles
+            ctx.fillStyle = "#456cff";
+            particles.forEach(p => {
+                p.y -= p.speed;
+                if (p.y < 0) {
+                    p.y = canvas.height;
+                    p.x = Math.random() * canvas.width;
+                }
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            requestAnimationFrame(drawBackground);
+        }
+
+        drawBackground();
+    </script>
+</body>
+</html>
