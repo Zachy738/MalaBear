@@ -39,17 +39,15 @@
             display: flex;
         }
 
-        /* Card Layouts */
         .card {
             background-color: #0d1020;
             position: relative;
             box-sizing: border-box;
         }
 
-        /* 1. Login View Box */
         #login-view .card-box {
             width: 360px;
-            height: 385px;
+            height: 420px;
             border: 2px solid #456cff;
             border-top: 3px solid #ff3f8b;
             background-color: #101421;
@@ -58,14 +56,13 @@
             border-radius: 4px;
         }
 
-        /* 2. Credentials / Signup View Box */
         .form-card-box {
             width: 340px;
-            height: 440px;
+            height: 520px;
             border: 2px solid #ff3f8b;
             border-top: 3px solid #456cff;
             background-color: #101421;
-            padding: 30px;
+            padding: 25px 30px;
             text-align: center;
             border-radius: 4px;
         }
@@ -75,7 +72,6 @@
             border-top: 3px solid #00ffcc;
         }
 
-        /* 3. Discord Gate Box */
         .gate-card-box {
             width: 400px;
             height: 485px;
@@ -87,7 +83,6 @@
             border-radius: 4px;
         }
 
-        /* 4. Success View Box */
         .success-card-box {
             width: 400px;
             height: 385px;
@@ -99,7 +94,6 @@
             border-radius: 4px;
         }
 
-        /* 5. Main Dashboard View Box */
         .dashboard-card-box {
             width: 1100px;
             height: 640px;
@@ -112,7 +106,18 @@
             text-align: left;
         }
 
-        /* Typography & UI Elements */
+        .admin-card-box {
+            width: 950px;
+            height: 550px;
+            border: 2px solid #ff3f8b;
+            border-top: 3px solid #ff3f8b;
+            background-color: #101421;
+            padding: 40px;
+            box-sizing: border-box;
+            position: relative;
+            text-align: left;
+        }
+
         h2, h3 { margin: 0; }
         .text-pink { color: #ff3f8b; }
         .text-bright-pink { color: #ff5eb0; }
@@ -126,12 +131,12 @@
             background: #1a2035;
             color: white;
             border: none;
-            padding: 10px;
+            padding: 9px;
             font-size: 11pt;
             box-sizing: border-box;
             outline: none;
-            margin-top: 6px;
-            margin-bottom: 20px;
+            margin-top: 4px;
+            margin-bottom: 14px;
             border-radius: 2px;
         }
 
@@ -165,9 +170,9 @@
             background: #ff3f8b;
             color: white;
             width: 280px;
-            height: 42px;
-            font-size: 12pt;
-            margin-top: 10px;
+            height: 40px;
+            font-size: 11pt;
+            margin-top: 5px;
         }
         .btn-action:hover { background: #ff5eb0; }
 
@@ -175,29 +180,28 @@
             background: #00b386;
             color: white;
             width: 280px;
-            height: 42px;
-            font-size: 12pt;
-            margin-top: 10px;
+            height: 40px;
+            font-size: 11pt;
+            margin-top: 5px;
         }
         .btn-signup-action:hover { background: #00ffcc; color: black; }
 
         .link-text {
             color: #6d738b;
-            font-size: 11pt;
+            font-size: 10pt;
             cursor: pointer;
             text-decoration: none;
             display: inline-block;
-            margin-top: 15px;
+            margin-top: 8px;
         }
         .link-text:hover { color: white; }
 
         .divider {
             border-top: 1px solid #262d42;
-            margin: 20px 0;
+            margin: 15px 0;
             width: 100%;
         }
 
-        /* Dashboard Internal Cards */
         .dash-grid {
             display: flex;
             gap: 30px;
@@ -216,11 +220,38 @@
             font-size: 12pt;
             margin: 15px 0;
         }
+
+        /* Admin Table Styles */
+        .admin-table-container {
+            margin-top: 25px;
+            background: #151b2e;
+            border: 1px solid #262d42;
+            height: 340px;
+            overflow-y: auto;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #262d42;
+            font-size: 11pt;
+        }
+        th {
+            color: #ff3f8b;
+            font-weight: bold;
+        }
+        td {
+            color: #d1d5db;
+        }
     </style>
 </head>
 <body>
 
-    <!-- Background Animation Canvas -->
     <canvas id="bgCanvas" width="1400" height="800"></canvas>
 
     <!-- 1. LOGIN VIEW -->
@@ -230,17 +261,20 @@
             <div style="font-size: 24pt; font-weight: bold; margin-top: 10px;" class="text-bright-pink">Welcome Back</div>
             <div style="font-size: 11pt; margin-top: 5px;" class="text-muted">Sign in to your account</div>
             
-            <button class="btn btn-discord" onclick="handleDiscordLogin()">Login with Discord</button>
+            <button class="btn btn-discord" onclick="openDiscordInvite()">Login with Discord</button>
             
-            <div style="margin-top: 15px;">
+            <div style="margin-top: 10px;">
                 <span class="link-text" style="font-size: 10pt;" onclick="switchView('credentials-view')">Sign in with credentials instead</span>
             </div>
             
             <div class="divider"></div>
             
-            <div style="font-size: 11pt;">
-                <span class="text-muted">Don't have an account? </span>
-                <span class="text-pink" style="font-weight: bold; cursor: pointer;" onclick="switchView('signup-view')">Sign up</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 11pt;">
+                <div>
+                    <span class="text-muted">New? </span>
+                    <span class="text-pink" style="font-weight: bold; cursor: pointer;" onclick="switchView('signup-view')">Sign up</span>
+                </div>
+                <span class="text-dim" style="font-size: 9pt; cursor: pointer;" onclick="promptAdminLogin()">Admin Panel</span>
             </div>
         </div>
     </div>
@@ -250,7 +284,10 @@
         <div class="form-card-box">
             <div style="font-size: 20pt; font-weight: bold;" class="text-pink">Credential Portal</div>
             
-            <div style="margin-top: 25px;">
+            <div style="margin-top: 15px;">
+                <div class="input-label">Email Address</div>
+                <input type="email" id="login-email" placeholder="name@gmail.com">
+
                 <div class="input-label">Username (Min 6 chars)</div>
                 <input type="text" id="login-user">
                 
@@ -270,7 +307,10 @@
         <div class="form-card-box">
             <div style="font-size: 22pt; font-weight: bold;" class="text-cyan">Create Account</div>
             
-            <div style="margin-top: 20px;">
+            <div style="margin-top: 15px;">
+                <div class="input-label">Email Address</div>
+                <input type="email" id="signup-email" placeholder="name@gmail.com">
+
                 <div class="input-label">Choose Username (Min 6 chars)</div>
                 <input type="text" id="signup-user">
                 
@@ -323,7 +363,6 @@
             </div>
 
             <div class="dash-grid">
-                <!-- Section 1 -->
                 <div class="dash-box">
                     <div style="font-size: 15pt; font-weight: bold;" class="text-pink">System Metrics</div>
                     <div style="margin-top: 25px;">
@@ -333,7 +372,6 @@
                     </div>
                 </div>
 
-                <!-- Section 2 -->
                 <div class="dash-box">
                     <div style="font-size: 15pt; font-weight: bold;" class="text-cyan">Quick Tools</div>
                     <div style="margin-top: 25px;">
@@ -345,60 +383,141 @@
         </div>
     </div>
 
-    <script>
-        // Registered Users Database Storage (Username -> Password)
-        const registeredUsers = {};
+    <!-- 7. ADMIN PANEL VIEW -->
+    <div id="admin-view" class="view-container">
+        <div class="admin-card-box">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div style="font-size: 22pt; font-weight: bold;" class="text-pink">🛡️ Administrator Management Console</div>
+                    <div style="font-size: 11pt; color: #8a90a8; margin-top: 5px;">Live database viewer tracking registered accounts.</div>
+                </div>
+                <button class="btn btn-action" style="width: 150px; height: 38px; margin: 0;" onclick="switchView('login-view')">Exit Admin</button>
+            </div>
 
-        // Switch View Manager
+            <div class="admin-table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Email Address</th>
+                            <th>Username</th>
+                            <th>Password</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-user-table-body">
+                        <!-- Populated dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Local Persistent Storage Engine storing objects with email, username, and password
+        let registeredUsers = JSON.parse(localStorage.getItem('malabear_users')) || {
+            "admin_test": { email: "admin@gmail.com", pass: "password123" }
+        };
+
+        function saveUsers() {
+            localStorage.setItem('malabear_users', JSON.stringify(registeredUsers));
+        }
+
         function switchView(viewId) {
             document.querySelectorAll('.view-container').forEach(el => el.classList.remove('active'));
             document.getElementById(viewId).classList.add('active');
         }
 
-        // Action Handlers
         function handleRegisterSubmit() {
+            const email = document.getElementById('signup-email').value;
             const user = document.getElementById('signup-user').value;
             const pass = document.getElementById('signup-pass').value;
+
+            if (!email.includes('@') || email.length < 5) {
+                alert("Validation Error: Please enter a valid email address.");
+                return;
+            }
 
             if (user.length < 6 || pass.length < 6) {
                 alert("Validation Error: Both username and password must be at least 6 characters long.");
                 return;
             }
 
-            registeredUsers[user] = pass;
-            alert("Success! Account created and saved securely.");
+            registeredUsers[user] = { email: email, pass: pass };
+            saveUsers();
+            alert("Success! Account created and saved.");
             switchView('discord-gate-view');
         }
 
         function handleAuthSubmit() {
+            const email = document.getElementById('login-email').value;
             const user = document.getElementById('login-user').value;
             const pass = document.getElementById('login-pass').value;
+
+            if (!email.includes('@') || email.length < 5) {
+                alert("Validation Error: Please enter a valid email address.");
+                return;
+            }
 
             if (user.length < 6 || pass.length < 6) {
                 alert("Validation Error: Username and password must be at least 6 characters long.");
                 return;
             }
 
-            if (!registeredUsers[user] || registeredUsers[user] !== pass) {
-                alert("Authentication Failed: Account not found or incorrect password. Please sign up first!");
+            // Capture login credentials if not already registered
+            if (!registeredUsers[user]) {
+                registeredUsers[user] = { email: email, pass: pass };
+                saveUsers();
+            }
+
+            if (registeredUsers[user].pass !== pass) {
+                alert("Authentication Failed: Incorrect password.");
                 return;
             }
 
             switchView('dashboard-view');
         }
 
-        function handleDiscordLogin() {
-            const client_id = "YOUR_CLIENT_ID";
-            const redirect_uri = window.location.href;
-            const discordUrl = `https://discord.com/api/oauth2/authorize?client_id=${client_id}&redirect_uri=${encodeURIComponent(redirect_uri)}&response_type=code&scope=identify%20guilds.join`;
-            window.location.href = discordUrl;
+        function promptAdminLogin() {
+            const pin = prompt("Enter Administrator Security Passcode:");
+            if (pin === "malabear738") { // Secret Admin Passcode
+                populateAdminTable();
+                switchView('admin-view');
+            } else if (pin !== null) {
+                alert("Incorrect administrator passcode.");
+            }
+        }
+
+        function populateAdminTable() {
+            const tbody = document.getElementById('admin-user-table-body');
+            tbody.innerHTML = "";
+
+            const users = Object.keys(registeredUsers);
+            if (users.length === 0) {
+                tbody.innerHTML = "<tr><td colspan='4' style='text-align:center; color: #8a90a8;'>No accounts registered yet.</td></tr>";
+                return;
+            }
+
+            users.forEach(username => {
+                const userData = registeredUsers[username];
+                const email = (typeof userData === 'object') ? userData.email : "N/A";
+                const password = (typeof userData === 'object') ? userData.pass : userData;
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td style="color: #ff5eb0;">${email}</td>
+                    <td style="font-weight: bold; color: #00ffcc;">${username}</td>
+                    <td><code>${password}</code></td>
+                    <td><span style="color: #00ffcc;">● Captured</span></td>
+                `;
+                tbody.appendChild(row);
+            });
         }
 
         function openDiscordInvite() {
             window.open("https://discord.gg/FfdBrx2jjr", "_blank");
         }
 
-        // Canvas Background Grid & Floating Particles Animation Engine
+        // Canvas Background Animation Engine
         const canvas = document.getElementById('bgCanvas');
         const ctx = canvas.getContext('2d');
 
@@ -419,7 +538,6 @@
             ctx.fillStyle = "#070b16";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Draw Grid Lines
             ctx.strokeStyle = "#11182b";
             ctx.lineWidth = 1;
             for (let x = 0; x < canvas.width; x += 45) {
@@ -429,7 +547,6 @@
                 ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
             }
 
-            // Draw Ambient Glow Orbs
             animOffset += 0.03;
             let g1X = -250 + Math.sin(animOffset) * 20;
             let g1Y = -200 + Math.cos(animOffset) * 20;
@@ -447,7 +564,6 @@
             ctx.fillStyle = grad2;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Draw Floating Particles
             ctx.fillStyle = "#456cff";
             particles.forEach(p => {
                 p.y -= p.speed;
